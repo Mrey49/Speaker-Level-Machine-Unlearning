@@ -22,7 +22,7 @@ pip install -r requirements.txt
 VCTK=/path/to/VCTK-Corpus-0.92 EPOCHS=8 SUBSET=100 bash run_all.sh
 ```
 
-Use [`notebooks/speaker_unlearning_replication.ipynb`](notebooks/speaker_unlearning_replication.ipynb) for the consolidated Kaggle workflow (raw VCTK preparation or restoration of processed data, reference training, both MIA protocols, optional unlearning and metrics export). Hardware, dependencies and dataset paths may need adjustment. The shell script defaults to 25 epochs; 8 is an example reduced-scale run, not a guarantee of exact correspondence to each archived experiment.
+Use [`notebooks/speaker_unlearning_replication.ipynb`](notebooks/speaker_unlearning_replication.ipynb) for the consolidated Kaggle workflow (raw VCTK preparation or restoration of processed data, reference training, both MIA protocols, optional unlearning and metrics export). Hardware, dependencies and dataset paths may need adjustment. The shell script defaults to 8 reference-training epochs, 4 unlearning epochs, and 100 utterances per speaker. Set `GPUS=2` only when two GPUs are actually available; otherwise training is sequential. The notebook runs all seven unlearning methods by default and can use prepared audio or raw VCTK. These settings are reduced-scale examples, not a guarantee of exact correspondence to each archived experiment.
 
 ## Selected archived observations
 
@@ -30,7 +30,7 @@ In the archived experiment, original and gold unseen-test WER were 8.97% and 11.
 
 ## Limitations
 
-This is a **reduced-scale research replication, not the original paper, an independent publication, a proof of successful unlearning, or a claim of exact numerical reproduction**. Source scripts and archived experimental logs may come from different experimental snapshots. Historical logs (not included in this repository) record completed original/gold training followed by an evaluation failure due to a missing `jiwer` dependency, and earlier `bad_t`/`scrub` runs interrupted with `KeyboardInterrupt` before subsequent successful completions. This is not evidence that the final training runs failed. The consolidated notebook installs declared dependencies, but has not been GPU-tested. No full independent GPU reproduction has been verified. Weights and raw speech data are excluded.
+This is a **reduced-scale research replication, not the original paper, an independent publication, a proof of successful unlearning, or a claim of exact numerical reproduction**. Source scripts and archived experimental logs may come from different experimental snapshots. Historical logs (not included in this repository) record completed original/gold training followed by an evaluation failure due to a missing `jiwer` dependency, and earlier `bad_t`/`scrub` runs interrupted with `KeyboardInterrupt` before subsequent successful completions. This is not evidence that the final training runs failed. The consolidated notebook installs declared dependencies, validates data inputs and processes training sequentially on one GPU. It has not been GPU-tested. No full independent GPU reproduction has been verified. Weights and raw speech data are excluded.
 
 ## Reference
 
