@@ -2,7 +2,7 @@
 
 An independent reduced-scale implementation and evaluation inspired by [*Towards Privacy-Preserving ASR: Speaker-Level Machine Unlearning*](https://arxiv.org/abs/2610.16196) (Seaone Ok et al.).
 
-The project studies whether speaker information can be removed from a HuBERT-based automatic speech recognition model while retaining transcription performance. It includes implementation of seven unlearning approaches, reproducible training and evaluation scripts, and Kaggle experiment notebooks.
+The project studies whether speaker information can be removed from a HuBERT-based automatic speech recognition model while retaining transcription performance. It includes implementation of seven unlearning approaches, reproducible training and evaluation scripts, and a single consolidated Kaggle experiment notebook.
 
 ## Methods
 
@@ -22,7 +22,7 @@ pip install -r requirements.txt
 VCTK=/path/to/VCTK-Corpus-0.92 EPOCHS=8 SUBSET=100 bash run_all.sh
 ```
 
-See `notebooks/` for the Kaggle workflows. Hardware, dependencies and dataset paths may need adjustment. The shell script defaults to 25 epochs; 8 is an example reduced-scale run, not a guarantee of exact correspondence to each archived experiment.
+Use [`notebooks/speaker_unlearning_replication.ipynb`](notebooks/speaker_unlearning_replication.ipynb) for the consolidated Kaggle workflow (raw VCTK preparation or restoration of processed data, reference training, both MIA protocols, optional unlearning and metrics export). Hardware, dependencies and dataset paths may need adjustment. The shell script defaults to 25 epochs; 8 is an example reduced-scale run, not a guarantee of exact correspondence to each archived experiment.
 
 ## Selected archived observations
 
@@ -30,7 +30,7 @@ In the archived experiment, original and gold unseen-test WER were 8.97% and 11.
 
 ## Limitations
 
-This is a **reduced-scale research replication, not the original paper, an independent publication, a proof of successful unlearning, or a claim of exact numerical reproduction**. Source scripts and archived experimental logs may come from different experimental snapshots. Some logs include failed runs. No full independent GPU reproduction has been verified. Weights and raw speech data are excluded.
+This is a **reduced-scale research replication, not the original paper, an independent publication, a proof of successful unlearning, or a claim of exact numerical reproduction**. Source scripts and archived experimental logs may come from different experimental snapshots. Historical logs (not included in this repository) record completed original/gold training followed by an evaluation failure due to a missing `jiwer` dependency, and earlier `bad_t`/`scrub` runs interrupted with `KeyboardInterrupt` before subsequent successful completions. This is not evidence that the final training runs failed. The consolidated notebook installs declared dependencies, but has not been GPU-tested. No full independent GPU reproduction has been verified. Weights and raw speech data are excluded.
 
 ## Reference
 
