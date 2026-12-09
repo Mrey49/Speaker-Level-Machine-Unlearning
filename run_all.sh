@@ -1,25 +1,37 @@
 #!/usr/bin/env bash
-# Full reproduction. Usage: VCTK=/path/to/VCTK-Corpus-0.92 bash run_all.sh
-# Optional: SUBSET=150 (utts per speaker, much faster), EPOCHS=25, GPUS=2
+# Reproducible local workflow. Requires VCTK 0.92, Python dependencies and at least one GPU.
 set -euo pipefail
-: "${VCTK:?set VCTK to the VCTK-Corpus-0.92 directory}"
-EPOCHS=${EPOCHS:-25}
-SUBSET=${SUBSET:-0}
-METHODS="finetune ga random_label bad_t scrub duck said"
+: "${VCTK:?Set VCTK to your VCTK-Corpus-0.92 directory}"
+EPOCHS=${EPOCHS:-8}
+SUBSET=${SUBSET:-100}
+UNLEARN_EPOCHS=${UNLEARN_EPOCHS:-4}
+WORKERS=${WORKERS:-2}
+METHODS=${METHODS:-"finetune ga random_label bad_t scrub duck said"}
+export WORK=${WORK:-.}
 
-python prepare_data.py --vctk "$VCTK" --out data --max_utts_per_spk "$SUBSET"
+python prepare_data.py --vctk "$VCTK" --out "$WORK/data" --max_utts_per_spk "$SUBSET" --workers "$WORKERS"
 
-# reference models (run on two GPUs in parallel if you have them)
-CUDA_VISIBLE_DEVICES=0 python train_asr.py --mode original --epochs "$EPOCHS" &
-CUDA_VISIBLE_DEVICES=${GOLD_GPU:-0} python train_asr.py --mode gold --epochs "$EPOCHS" &
-wait
+# Training in parallel on a single GPU can exhaust memory; parallelise only when requested.
+if [ "${GPUS:-1}" -ge 2 ]; then
+  CUDA_VISIBLE_DEVICES=0 python train_asr.py --mode original --epochs "$EPOCHS" --workers "$WORKERS" &
+  pid_a=$!
+  CUDA_VISIBLE_DEVICES=1 python train_asr.py --mode gold --epochs "$EPOCHS" --workers "$WORKERS" &
+  pid_b=$!
+  wait "$pid_a"
+  wait "$pid_b"
+else
+  python train_asr.py --mode original --epochs "$EPOCHS" --workers "$WORKERS"
+  python train_asr.py --mode gold --epochs "$EPOCHS" --workers "$WORKERS"
+fi
 
-python train_speaker_head.py                      # 15 epochs, lr 3e-4, layer 6, frozen encoder
-python eval.py --model runs/original --name original
-python eval.py --model runs/gold --name gold
+python train_speaker_head.py --workers "$WORKERS"
+for mode in original gold; do
+  python eval.py --model "$WORK/runs/$mode" --name "$mode" --workers "$WORKERS"
+  python eval.py --model "$WORK/runs/$mode" --name "${mode}_spk" --mia_split speaker --skip_wer --workers "$WORKERS"
+done
 
-for m in $METHODS; do
-  python unlearn.py --method "$m" --epochs "$EPOCHS"
-  python eval.py --model "runs/unlearn/$m" --name "$m"
+for method in $METHODS; do
+  python unlearn.py --method "$method" --epochs "$UNLEARN_EPOCHS" --workers "$WORKERS"
+  python eval.py --model "$WORK/runs/unlearn/$method" --name "$method" --workers "$WORKERS"
 done
 python make_report.py
