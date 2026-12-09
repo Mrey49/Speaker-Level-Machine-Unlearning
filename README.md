@@ -32,6 +32,10 @@ Although SAID maintained transcription performance on unseen speakers, the membe
 
 This highlights the difference between suppressing speaker recognition and actually removing speaker information from the model.
 
+The saved results are available in [experimental_results.csv](results/experimental_results.csv) and [layerwise_mia.csv](results/layerwise_mia.csv). They include WER, membership inference accuracy and speaker probe accuracy. Blank entries indicate that the corresponding metric was not present in the saved results.
+
+The layerwise results also include the archived speaker split and same speaker evaluation variants. These evaluate different protocols and should not be directly combined with the main comparison.
+
 ## Running the experiments
 
 Install the dependencies and obtain the VCTK 0.92 dataset.
@@ -43,7 +47,9 @@ VCTK=/path/to/VCTK-Corpus-0.92 bash run_all.sh
 
 The default configuration uses 100 utterances per speaker, 8 epochs for reference model training and 4 epochs for unlearning. Set `GPUS=2` if two GPUs are available.
 
-For Kaggle, use the [experiment notebook](notebooks/speaker_unlearning_replication.ipynb), which combines the original experimental workflows into a single notebook. Enable GPU acceleration and attach the source code and VCTK dataset or prepared audio.
+For Kaggle, open the [experiment notebook](notebooks/speaker_unlearning_replication.ipynb), enable GPU acceleration and internet access, and run all cells. The notebook downloads the source code and VCTK 0.92 automatically. If you already have prepared audio, you can attach it instead.
+
+The VCTK corpus is available from the [University of Edinburgh](https://doi.org/10.7488/ds/2645).
 
 ## Reference
 
