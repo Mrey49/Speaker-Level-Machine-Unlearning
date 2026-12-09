@@ -10,7 +10,7 @@ from common import LAYER, P
 
 ROWS = [("original", "Original"), ("gold", "Gold"), ("finetune", "Fine-Tuning"),
         ("ga", "Gradient Ascent"), ("random_label", "Random Label"), ("bad_t", "Bad-T"),
-        ("scrub", "SCRUB"), ("duck", "DUCK"), ("said", "SAID (ours)")]
+        ("scrub", "SCRUB"), ("duck", "DUCK"), ("said", "SAID (replicated)")]
 
 
 def main():
