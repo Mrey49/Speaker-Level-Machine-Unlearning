@@ -1,0 +1,14 @@
+data/
+runs/
+smoke_work/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.wav
+*.flac
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+.env
+kaggle/working/
